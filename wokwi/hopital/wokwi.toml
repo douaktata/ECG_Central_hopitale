@@ -1,0 +1,5 @@
+# Centrale hopital : 3 patients simules. Compiler d'abord : pio run -e esp32_hopital_wokwi
+[wokwi]
+version = 1
+firmware = '../../.pio/build/esp32_hopital_wokwi/firmware.bin'
+elf = '../../.pio/build/esp32_hopital_wokwi/firmware.elf'

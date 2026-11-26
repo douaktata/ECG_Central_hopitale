@@ -1,0 +1,374 @@
+/* Service 3D immersif : la maquette occupe tout l'écran, l'interface flotte au-dessus en panneaux vitrés.
+   Mêmes jetons que la centrale (theme.css). Les moniteurs restent noirs, comme au chevet. */
+:root { --panneau: 400px; --verre: rgba(255, 255, 255, .8); --verre-bord: rgba(10, 40, 60, .12); --verre-ombre: 0 10px 40px rgba(10, 40, 60, .16); }
+[data-theme="nuit"] { --verre: rgba(13, 21, 28, .78); --verre-bord: rgba(255, 255, 255, .09); --verre-ombre: 0 10px 40px rgba(0, 0, 0, .45); }
+* { box-sizing: border-box; }
+html { font-size: 16px; }
+body { margin: 0; background: var(--fond); color: var(--texte); font: 14px/1.45 var(--police); -webkit-font-smoothing: antialiased; }
+[hidden] { display: none !important; }
+button, a, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+a { color: var(--lien); text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+kbd { font: 600 11px var(--mono); border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; opacity: .75; margin-left: 4px; }
+.symboles { position: absolute; width: 0; height: 0; overflow: hidden; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.verre { background: var(--verre); border: 1px solid var(--verre-bord); box-shadow: var(--verre-ombre); -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3); }
+
+/* ---------- En-tête ---------- */
+.entete { position: relative; z-index: 30; display: flex; align-items: center; gap: 16px; padding: 9px 14px; color: #fff;
+  background: linear-gradient(90deg, var(--barre-1), var(--barre-2)); }
+.entete.verre { border: 1px solid rgba(255, 255, 255, .1); }
+.marque { display: flex; align-items: center; gap: 11px; color: #fff; text-decoration: none; flex: none; }
+.marque .logo { width: 36px; height: 36px; }
+.marque > span { display: flex; flex-direction: column; }
+.marque-nom { font-weight: 700; font-size: 15px; }
+.marque-service { font-size: 12px; opacity: .85; }
+.vues { display: flex; gap: 4px; padding: 4px; border-radius: 10px; background: rgba(0, 0, 0, .22); }
+.vues button { display: flex; align-items: center; gap: 7px; border: 0; padding: 7px 13px; border-radius: 7px; font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .88); background: transparent; white-space: nowrap; }
+.vues button:hover { background: rgba(255, 255, 255, .12); }
+.vues button.choisi { background: #fff; color: #073b5c; }
+.vues svg { width: 17px; height: 17px; }
+.compteurs3d { display: flex; gap: 12px; margin-left: auto; font-size: 12.5px; color: rgba(255, 255, 255, .85); }
+.compteurs3d span { display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+.compteurs3d b { color: #fff; font-size: 15px; font-variant-numeric: tabular-nums; border-radius: 5px; padding: 0 6px; }
+.c-urgence.actif b { background: var(--rouge-vif); animation: clignote-fond 1s steps(2) infinite; }
+.c-attention.actif b { background: var(--jaune); color: var(--sur-jaune); }
+.c-technique.actif b { background: var(--cyan-tech); color: var(--sur-cyan); }
+.entete-droite { display: flex; align-items: center; gap: 8px; }
+.etat-session { display: flex; align-items: center; gap: 7px; font-size: 12.5px; padding: 6px 10px; border-radius: var(--rayon-petit); background: rgba(0, 0, 0, .2); white-space: nowrap; }
+.etat-session i { width: 9px; height: 9px; border-radius: 50%; background: #9fb0bd; }
+.etat-session.demo i { background: #b6a9ff; } .etat-session.direct i { background: #3cf27a; box-shadow: 0 0 0 3px rgba(60, 242, 122, .25); }
+.etat-session.ko i { background: #ff4d63; animation: clignote 1s steps(2) infinite; }
+.barre-btn { display: inline-flex; align-items: center; gap: 7px; background: rgba(255, 255, 255, .1); color: #fff; border: 1px solid rgba(255, 255, 255, .2); border-radius: var(--rayon-petit); padding: 7px 11px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.barre-btn:hover { background: rgba(255, 255, 255, .2); }
+.barre-btn.demo { background: rgba(182, 169, 255, .18); border-color: rgba(182, 169, 255, .5); }
+.barre-btn.discret { font-weight: 500; color: rgba(255, 255, 255, .85); }
+.barre-btn svg { width: 17px; height: 17px; }
+.barre-btn .soleil { display: none; } [data-theme="nuit"] .barre-btn .soleil { display: inline; } [data-theme="nuit"] .barre-btn .lune { display: none; }
+.entete time { font: 600 18px var(--chiffres); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.entete :focus-visible { outline-color: rgba(255, 255, 255, .8); }
+
+/* ---------- Scène ---------- */
+.plan { position: relative; height: 68vh; min-height: 460px; overflow: hidden; background: radial-gradient(ellipse at 50% 42%, var(--plan-1) 0%, var(--plan-2) 62%, var(--plan-3) 100%); }
+.plan::before { content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none; background: radial-gradient(ellipse at 46% 40%, #274c51 0%, #142e37 60%, #0b202a 100%); opacity: 0; transition: opacity 1.1s ease; }
+.plan.mode-patient::before { opacity: 1; }
+#scene3d { position: relative; z-index: 1; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; filter: var(--scene-filtre); }
+#scene3d:active { cursor: grabbing; }
+.etiquettes { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* Vignette d'ambiance : le service « respire » au calme, rougit si une alarme rouge n'est pas acquittée */
+.ambiance { position: absolute; inset: 0; z-index: 3; pointer-events: none; transition: box-shadow .8s ease; }
+.plan[data-alerte="urgence"] .ambiance { animation: alerte-service 1.6s ease-in-out infinite; }
+.plan[data-alerte="attention"] .ambiance { box-shadow: inset 0 0 120px rgba(245, 179, 1, .22); }
+@keyframes alerte-service { 0%, 100% { box-shadow: inset 0 0 90px rgba(212, 28, 54, .2); } 50% { box-shadow: inset 0 0 190px rgba(212, 28, 54, .45); } }
+
+.titre-plan { position: absolute; z-index: 4; top: 16px; left: 20px; pointer-events: none; }
+.titre-plan h1 { margin: 0 0 8px; font-size: 22px; font-weight: 700; letter-spacing: -.2px; color: var(--bleu-fonce); }
+.mode-patient .titre-plan h1 { color: #f0fcf8; }
+.legende-plan { display: flex; gap: 6px 12px; flex-wrap: wrap; color: var(--gris); font-size: 12px; }
+.legende-plan span { display: flex; align-items: center; gap: 6px; }
+.mode-patient .legende-plan { visibility: hidden; }
+.pastille { display: inline-block; width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; background: #a5b4b8; }
+.pastille.stable { background: #2fbf6a; } .pastille.attention { background: var(--jaune); } .pastille.urgence { background: var(--rouge-vif); } .pastille.technique { background: var(--cyan-tech); }
+.outils-plan { position: absolute; z-index: 4; right: 18px; bottom: 18px; display: flex; gap: 3px; align-items: center; padding: 4px; border-radius: 10px; background: var(--verre); border: 1px solid var(--verre-bord); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: right .5s cubic-bezier(.2, .8, .2, 1); }
+.outils-plan button { background: transparent; border: 0; color: var(--texte); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 7px; font-size: 22px; }
+.outils-plan button:hover { background: var(--bleu-clair); }
+.outils-plan svg { width: 17px; height: 17px; }
+.outils-plan > span { height: 18px; width: 1px; background: var(--bord); margin: 0 2px; }
+.aide-camera { position: absolute; z-index: 4; left: 0; right: 0; bottom: 18px; text-align: center; font-size: 12px; color: var(--gris); pointer-events: none; }
+.mode-patient .aide-camera { color: #b9d9d4; }
+.erreur3d { position: absolute; inset: 30% 15%; z-index: 5; background: var(--carte); padding: 22px; border-radius: var(--rayon); border: 1px solid var(--bord); text-align: center; }
+.erreur3d p { font-size: 14px; color: var(--gris); }
+
+/* ---------- Moniteurs flottants au-dessus des lits ---------- */
+.chambre-tag { --etat: #8aa0b1; position: absolute; width: 196px; padding: 0; text-align: left; pointer-events: auto; color: var(--m-texte);
+  transform: translate(-50%, calc(-100% - 38px)); background: rgba(4, 9, 13, .92); border: 1px solid #22313d; border-radius: 10px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35), 0 0 0 1px rgba(255, 255, 255, .03) inset; transition: border-color .2s, box-shadow .2s;
+  animation: apparition .7s cubic-bezier(.2, .8, .2, 1) both; }
+.chambre-tag:nth-child(1) { animation-delay: 1.5s; } .chambre-tag:nth-child(2) { animation-delay: 1.65s; } .chambre-tag:nth-child(3) { animation-delay: 1.8s; } .chambre-tag:nth-child(4) { animation-delay: 1.95s; }
+@keyframes apparition { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+/* Tige reliant le moniteur à son lit, et point d'ancrage coloré selon l'état */
+.chambre-tag::after { content: ""; position: absolute; left: 50%; top: 100%; width: 2px; height: 34px; translate: -50% 0; background: linear-gradient(var(--etat), transparent); opacity: .8; }
+.chambre-tag::before { content: ""; position: absolute; left: 50%; top: calc(100% + 32px); width: 9px; height: 9px; translate: -50% 0; border-radius: 50%; background: var(--etat); box-shadow: 0 0 0 4px color-mix(in srgb, var(--etat) 25%, transparent); }
+.chambre-tag:hover { border-color: #4a6273; }
+.chambre-tag[aria-pressed="true"] { border-color: #6cb8ee; }
+.chambre-tag[data-etat="ok"] { --etat: #3cf27a; }
+.chambre-tag[data-etat="attention"] { --etat: var(--jaune); border: 2px solid var(--jaune); }
+.chambre-tag[data-etat="urgence"] { --etat: var(--rouge-vif); border: 2px solid var(--rouge-vif); box-shadow: 0 14px 34px rgba(0, 0, 0, .35), 0 0 0 5px rgba(212, 28, 54, .25); }
+.chambre-tag[data-etat="technique"] { --etat: var(--cyan-tech); border: 2px solid var(--cyan-tech); }
+.mf-tete { display: flex; align-items: center; gap: 8px; padding: 6px 9px; border-radius: 9px 9px 0 0; background: #0a1219; border-bottom: 1px solid #1b2833; }
+.tag-chambre { font: 700 13px var(--mono); color: #fff; }
+.tag-nom { flex: 1; min-width: 0; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #c9d6df; }
+.tag-voyant { width: 8px; height: 8px; border-radius: 50%; background: var(--etat); flex: none; }
+.chambre-tag[data-etat="urgence"] .mf-tete { background: var(--rouge-vif); animation: clignote-fond 1s steps(2) infinite; }
+.chambre-tag[data-etat="attention"] .mf-tete { background: var(--jaune); }
+.chambre-tag[data-etat="technique"] .mf-tete { background: var(--cyan-tech); }
+.chambre-tag[data-etat="attention"] .tag-chambre, .chambre-tag[data-etat="attention"] .tag-nom { color: var(--sur-jaune); }
+.chambre-tag[data-etat="technique"] .tag-chambre, .chambre-tag[data-etat="technique"] .tag-nom { color: var(--sur-cyan); }
+.chambre-tag[data-etat="urgence"] .tag-nom { color: #fff; }
+.chambre-tag[data-acquitte="true"], .chambre-tag[data-acquitte="true"] .mf-tete { animation-name: apparition; }
+.chambre-tag[data-etat]:not([data-etat="ok"]) .tag-voyant { display: none; }
+.mf-ecg { display: block; width: 100%; height: 44px; }
+.mf-valeurs { display: flex; justify-content: space-between; align-items: flex-end; gap: 6px; padding: 0 9px 6px; }
+.mf-valeurs > span { display: flex; align-items: baseline; gap: 5px; border-radius: 5px; padding: 0 5px; }
+.mf-valeurs small { font: 700 11px var(--mono); }
+.mf-valeurs b { font: 300 30px/1.05 var(--chiffres); font-variant-numeric: tabular-nums; }
+.mf-fc { color: var(--m-fc); } .mf-spo2 { color: var(--m-spo2); }
+.mf-valeurs .alarme { color: #fff; background: var(--rouge-vif); }
+.mf-valeurs .alerte { color: var(--sur-jaune); background: var(--jaune); }
+.tag-alarme { display: block; padding: 0 9px 7px; font: 700 11.5px var(--mono); letter-spacing: .3px; color: var(--m-gris); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tag-alarme:empty { display: none; }
+.chambre-tag[data-etat="urgence"] .tag-alarme { color: #ff8a98; }
+.chambre-tag[data-etat="attention"] .tag-alarme { color: #f5c542; }
+.mode-patient .chambre-tag { visibility: hidden; pointer-events: none; }
+
+/* ---------- Visite de la chambre ---------- */
+.retour-service { position: absolute; z-index: 5; top: 16px; right: 18px; display: flex; align-items: center; gap: 7px; padding: 8px 12px; background: rgba(16, 43, 52, .9); color: #e6f6f1; border: 1px solid rgba(111, 170, 160, .5); border-radius: var(--rayon-petit); font-size: 13px; font-weight: 600; }
+.retour-service:hover { background: #285951; }
+.retour-service svg { width: 16px; height: 16px; }
+.retour-service kbd { color: #e6f6f1; }
+.progression-visite { position: absolute; z-index: 4; top: 60px; left: 20px; width: 160px; color: #b4dcd5; font-size: 12px; }
+.progression-visite::after { content: ""; display: block; height: 2px; width: 100%; background: rgba(113, 158, 154, .25); margin-top: 8px; }
+.progression-visite i { position: absolute; bottom: 0; left: 0; right: 0; background: #69ddbd; height: 2px; transform-origin: left; animation: entree-chambre 1.4s cubic-bezier(.45, 0, .3, 1) both; }
+.carte-visite { position: absolute; z-index: 4; left: 18px; right: 18px; bottom: 62px; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 12px 16px; color: #e7f7f0;
+  background: rgba(16, 43, 52, .94); border: 1px solid rgba(109, 169, 156, .4); border-radius: var(--rayon); animation: reveler .65s .45s both; }
+.carte-visite[data-etat="urgence"] { border: 2px solid var(--rouge-vif); } .carte-visite[data-etat="attention"] { border: 2px solid var(--jaune); }
+.visite-identite { min-width: 0; }
+.visite-identite strong { display: block; font-size: 17px; margin: 4px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.visite-identite > span:last-child { display: block; color: #c0dcd8; font-size: 13px; }
+.carte-visite[data-etat="urgence"] .visite-identite > span:last-child { color: #ff9aa8; font-weight: 700; }
+.carte-visite[data-etat="attention"] .visite-identite > span:last-child { color: #f5c542; font-weight: 700; }
+.visite-direct { display: flex; align-items: center; gap: 6px; font-size: 11px; letter-spacing: 1px; color: #b8d8cc; }
+.visite-direct::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #87a8aa; }
+.carte-visite[data-actif="true"] .visite-direct::before { background: #6de6bc; }
+.visite-mesures { display: flex; gap: 18px; flex-shrink: 0; }
+.visite-mesures > span { display: grid; grid-template-columns: auto auto; align-items: baseline; gap: 0 4px; color: #7be5b8; }
+.visite-mesures > span:nth-child(2) { color: #7bd9ed; }
+.visite-mesures small { grid-column: 1 / -1; font-size: 11px; font-weight: 600; color: #b4d1cc; }
+.visite-mesures b { font-size: 27px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.visite-mesures em { font-size: 11px; font-style: normal; }
+.reperes-capteurs { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; transition: opacity .45s ease; }
+.plan.capteurs-visibles .reperes-capteurs { opacity: 1; }
+.repere-capteur { position: absolute; width: 24px; height: 24px; transform: translate(-50%, -50%); pointer-events: auto; background: none; border: 0; padding: 0; color: #91edc8; --capteur: #78deb4; }
+.repere-spo2 { --capteur: #7bd9ed; color: #9ae8f7; }
+.cible-capteur { position: absolute; inset: 3px; border: 1px solid var(--capteur); border-radius: 50%; background: rgba(22, 66, 53, .55); }
+.cible-capteur::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: var(--capteur); }
+.repere-capteur[data-actif="true"] .cible-capteur::after { content: ""; position: absolute; inset: -6px; border: 1px solid var(--capteur); border-radius: 50%; animation: onde-capteur 2s ease-out infinite; }
+.bulle-capteur { position: absolute; display: flex; flex-direction: column; gap: 4px; padding: 9px 12px; min-width: 140px; text-align: left; background: rgba(16, 43, 52, .94); border: 1px solid rgba(126, 199, 181, .45); border-radius: var(--rayon-petit); transition: background .2s, translate .2s; }
+.repere-ecg .bulle-capteur { right: 46px; bottom: 25px; }
+.repere-spo2 .bulle-capteur { left: 46px; top: 25px; border-color: rgba(115, 199, 223, .45); }
+.repere-capteur::after { content: ""; position: absolute; height: 1px; width: 44px; background: var(--capteur); opacity: .65; }
+.repere-ecg::after { right: 16px; bottom: 20px; transform: rotate(35deg); }
+.repere-spo2::after { left: 16px; top: 20px; transform: rotate(35deg); }
+.bulle-capteur small { font-size: 11px; font-weight: 700; letter-spacing: .5px; color: #b8d4ce; white-space: nowrap; }
+.bulle-capteur b { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bulle-capteur em { font-size: 12px; font-style: normal; color: #c8dfda; white-space: nowrap; }
+.repere-capteur:hover .bulle-capteur { background: #21564d; translate: 0 -3px; }
+.repere-capteur:focus-visible { outline: 0; }
+.repere-capteur:focus-visible .bulle-capteur { outline: 3px solid #94f4d0; outline-offset: 4px; }
+
+/* ---------- Dock des patients ---------- */
+.dock { display: flex; align-items: stretch; gap: 8px; padding: 8px; border-radius: 16px; }
+.liste-patients { display: flex; gap: 8px; }
+.patient-mini { width: 172px; text-align: left; padding: 8px 10px; border: 1px solid var(--bord); border-radius: 11px; background: var(--carte); color: var(--texte); min-width: 0; transition: border-color .2s, translate .2s; }
+.patient-mini:hover { border-color: var(--bord-fort); translate: 0 -2px; }
+.patient-mini[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--bleu); }
+.patient-mini[data-etat="urgence"] { border: 2px solid var(--rouge-vif); }
+.patient-mini[data-etat="attention"] { border: 2px solid var(--jaune); }
+.patient-mini[data-etat="technique"] { border: 2px solid var(--cyan-tech); }
+.mini-tete { display: flex; align-items: center; gap: 6px; }
+.mini-tete b { font: 700 13px var(--mono); white-space: nowrap; }
+.mini-tete { min-width: 0; }
+.mini-nom { font-size: 12px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--gris); }
+.mini-source { display: none; }
+.mini-mesures { margin-top: 2px; display: flex; gap: 8px; font-variant-numeric: tabular-nums; }
+.mini-mesures strong { font-size: 19px; font-weight: 600; border-radius: 5px; padding: 0 4px; }
+.mini-mesures .m-fc { color: var(--vert-ok); } .mini-mesures .m-spo2 { color: var(--t-spo2); }
+.mini-mesures .alarme { color: #fff; background: var(--rouge-vif); }
+.mini-mesures .alerte { color: var(--sur-jaune); background: var(--jaune); }
+.mini-mesures small { font-size: 11px; font-weight: 500; margin-left: 2px; }
+.mini-statut { display: block; font-size: 11.5px; color: var(--gris); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.patient-mini[data-etat="urgence"] .mini-statut { color: var(--rouge); font-weight: 700; }
+.patient-mini[data-etat="attention"] .mini-statut { color: var(--jaune-texte); font-weight: 700; }
+.dock-separateur { width: 1px; background: var(--bord); margin: 4px 2px; }
+.dock-btn { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 92px; padding: 6px 10px; border-radius: 11px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); font-size: 12px; font-weight: 600; }
+.dock-btn:hover { border-color: var(--bord-fort); }
+.dock-btn.principal { background: var(--bleu); border-color: var(--bleu); color: #fff; }
+[data-theme="nuit"] .dock-btn.principal { background: #1f6fa6; border-color: #1f6fa6; }
+.pastille-nombre { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--rouge-vif); color: #fff; font: 700 11px/20px var(--chiffres); text-align: center; }
+.activite { padding: 14px; border-radius: 14px; }
+.titre-ligne { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 8px; }
+.titre-ligne h2 { font-size: 15px; margin: 0; color: var(--bleu-fonce); }
+.titre-ligne > span { font-size: 12px; color: var(--gris); }
+.journal3d { border-radius: 10px; background: var(--carte); border: 1px solid var(--bord); overflow: hidden; }
+.evenement { display: flex; align-items: baseline; gap: 10px; padding: 9px 12px; font-size: 13px; border-bottom: 1px solid var(--bord); }
+.evenement:last-child { border: 0; }
+.evenement .pastille { align-self: center; }
+.evenement time { font: 600 12px var(--mono); color: var(--gris); white-space: nowrap; }
+.evenement b { font: 700 12px var(--mono); white-space: nowrap; }
+.evenement span:last-child { color: var(--gris); }
+.vide { font-size: 13px; color: var(--gris); padding: 14px; text-align: center; }
+
+/* ---------- Panneau du patient ---------- */
+.inspecteur { padding: 16px; border-radius: 16px; min-width: 0; }
+.inspecteur-entete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chambre-selection { font: 700 14px var(--mono); background: var(--bleu-fonce); color: #fff; border-radius: 6px; padding: 4px 9px; }
+[data-theme="nuit"] .chambre-selection { background: #1c3a52; }
+.fermer { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--bord); background: var(--carte); color: var(--texte); font-size: 22px; line-height: 1; display: grid; place-items: center; }
+.fermer:hover { border-color: var(--bord-fort); }
+.identite { display: flex; align-items: center; gap: 12px; margin: 14px 0 10px; }
+.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--bleu-clair); color: var(--bleu-fonce); display: grid; place-items: center; font-weight: 700; flex-shrink: 0; }
+.identite h2 { font-size: 19px; margin: 0 0 2px; }
+.identite p { font-size: 13px; color: var(--gris); margin: 0; }
+.source-patient { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; color: var(--gris); padding-bottom: 12px; border-bottom: 1px solid var(--bord); }
+.source-patient > span:first-child { background: var(--carte-2); border: 1px solid var(--bord); padding: 3px 7px; border-radius: 5px; }
+.constantes { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; margin: 12px 0; background: var(--ecran-bord); border: 5px solid var(--ecran-cadre); border-radius: 11px; overflow: hidden; }
+.constante { background: var(--ecran); padding: 8px 12px 10px; }
+.constante > span { display: flex; align-items: center; gap: 5px; font: 700 11px var(--mono); letter-spacing: .4px; }
+.constante svg { width: 14px; height: 14px; }
+.constante strong { display: inline-block; font: 300 46px/1.15 var(--chiffres); font-variant-numeric: tabular-nums; margin-top: 2px; border-radius: 6px; padding: 0 6px; }
+.constante small { font-size: 13px; margin-left: 4px; }
+.constante.fc { color: var(--m-fc); } .constante.spo2 { color: var(--m-spo2); }
+.valeur3d.alarme { color: #fff; background: var(--rouge-vif); animation: clignote-fond 1s steps(2) infinite; }
+.valeur3d.alerte { color: var(--sur-jaune); background: var(--jaune); }
+.analyse { padding: 11px 12px; margin-bottom: 12px; background: var(--carte-2); border: 1px solid var(--bord); border-radius: var(--rayon-petit); }
+.analyse > span { font-size: 14px; font-weight: 700; }
+.analyse p { font-size: 13.5px; line-height: 1.5; color: var(--gris); margin: 5px 0 0; }
+.analyse[data-etat="ok"] { background: var(--vert-fond); border-color: color-mix(in srgb, var(--vert-ok) 35%, transparent); }
+.analyse[data-etat="attention"] { background: var(--jaune-fond); border: 2px solid var(--jaune); }
+.analyse[data-etat="attention"] > span { color: var(--jaune-texte); }
+.analyse[data-etat="urgence"] { background: var(--rouge-fond); border: 2px solid var(--rouge-vif); }
+.analyse[data-etat="urgence"] > span { color: var(--rouge); }
+.analyse[data-etat="technique"] { background: var(--cyan-fond); border: 2px solid var(--cyan-tech); }
+.analyse button { margin-top: 8px; padding: 6px 11px; font-weight: 700; font-size: 13px; background: var(--carte); border: 1px solid var(--bord-fort); border-radius: 6px; color: var(--texte); }
+.bouton { display: inline-flex; justify-content: center; align-items: center; gap: 8px; padding: 10px 14px; font-size: 14px; font-weight: 600; border-radius: var(--rayon-petit); border: 1px solid transparent; text-decoration: none; }
+.bouton svg { width: 17px; height: 17px; }
+.principal { background: var(--bleu); color: #fff; }
+.principal:hover { background: var(--bleu-fonce); }
+[data-theme="nuit"] .principal { background: #1f6fa6; } [data-theme="nuit"] .principal:hover { background: #2a82be; }
+.secondaire { background: var(--carte); color: var(--bleu-fonce); border-color: var(--bord-fort); }
+.pleine-largeur { width: 100%; }
+.titre-trace { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin: 16px 0 8px; }
+.titre-trace h3 { font-size: 14px; margin: 0; color: var(--bleu-fonce); }
+.titre-trace > span { font-size: 12px; color: var(--gris); }
+.trace { position: relative; }
+.trace canvas { display: block; width: 100%; height: 100px; background: #0c252c; border-radius: 8px; }
+.etat-trace { position: absolute; bottom: 7px; right: 8px; color: #b7d6d2; font-size: 11px; background: rgba(12, 37, 44, .85); padding: 2px 5px; border-radius: 3px; }
+.coeur-scene { position: relative; overflow: hidden; height: 190px; border-radius: var(--rayon-petit); background: radial-gradient(ellipse at center, #202933, #101d25); }
+.coeur-scene canvas { width: 100%; height: 100%; display: block; touch-action: pan-y; }
+.coeur-legende { position: absolute; left: 11px; bottom: 10px; right: 11px; display: flex; justify-content: space-between; gap: 5px; pointer-events: none; }
+.coeur-legende span { font-size: 12px; color: #d2e8e3; } .coeur-legende small { color: #a6bcc4; font-size: 11px; }
+.legende-tendance { display: flex; gap: 13px; font-size: 12px; margin-bottom: 4px; }
+.courbe-fc { color: var(--t-fc); } .courbe-spo2 { color: var(--t-spo2); }
+.tendances canvas { width: 100%; height: 110px; display: block; }
+.capteurs { margin: 14px 0 4px; border-top: 1px solid var(--bord); padding-top: 12px; }
+.capteurs summary { font-size: 14px; font-weight: 700; cursor: pointer; color: var(--bleu-fonce); }
+.capteur { display: flex; align-items: center; gap: 9px; margin: 10px 0; }
+.capteur-icone { display: grid; place-items: center; color: var(--vert-ok); background: var(--vert-fond); width: 30px; height: 30px; border-radius: 7px; }
+.capteur-icone.cyan { color: var(--t-spo2); background: var(--cyan-fond); }
+.capteur-icone svg { width: 16px; height: 16px; }
+.capteur > span:nth-child(2) { flex: 1; }
+.capteur b { display: block; font-size: 13px; font-weight: 600; }
+.capteur small { display: block; font-size: 12px; color: var(--gris); margin-top: 2px; }
+.qualite { display: flex; justify-content: space-between; font-size: 12px; color: var(--gris); border-top: 1px dashed var(--bord); padding-top: 10px; }
+.qualite b { display: block; font-size: 13px; color: var(--texte); margin-top: 3px; font-variant-numeric: tabular-nums; }
+.section-accentuee { outline: 3px solid var(--focus); outline-offset: 6px; border-radius: 7px; }
+.pied { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-size: 12px; color: var(--gris-clair); }
+.pied a { font-weight: 600; text-decoration: none; }
+
+/* ---------- Interface détaillée (iframe) et transition ---------- */
+.centrale-integree { position: fixed; top: var(--haut-clinique, 112px); left: 0; width: 100%; height: calc(100dvh - var(--haut-clinique, 112px)); border: 0; opacity: 0; pointer-events: none; z-index: -1; }
+.barre-clinique { position: relative; z-index: 31; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 20px; background: var(--carte); border-bottom: 1px solid var(--bord); font-size: 14px; font-weight: 600; }
+.mode-clinique .contenu { display: none; }
+.mode-clinique .centrale-integree { opacity: 1; pointer-events: auto; z-index: 10; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .8, .2, 1); }
+[data-transition="entree"]::view-transition-old(root) { animation-name: vt-sortie-fond; }
+[data-transition="entree"]::view-transition-new(root) { animation-name: vt-entree-avant; }
+[data-transition="sortie"]::view-transition-old(root) { animation-name: vt-sortie-avant; }
+[data-transition="sortie"]::view-transition-new(root) { animation-name: vt-entree-fond; }
+@keyframes vt-sortie-fond { to { opacity: 0; transform: scale(1.06); filter: blur(6px); } }
+@keyframes vt-entree-avant { from { opacity: 0; transform: scale(.96) translateY(18px); } }
+@keyframes vt-sortie-avant { to { opacity: 0; transform: scale(.96) translateY(18px); } }
+@keyframes vt-entree-fond { from { opacity: 0; transform: scale(1.06); filter: blur(6px); } }
+.plan:fullscreen { height: 100dvh; width: 100vw; }
+
+@keyframes clignote { 50% { opacity: .25; } }
+@keyframes clignote-fond { 50% { background: var(--rouge-sombre); } }
+@keyframes entree-chambre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes reveler { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes onde-capteur { 0% { transform: scale(.7); opacity: .65; } 100% { transform: scale(1.65); opacity: 0; } }
+
+/* ================= Mode immersif (écran ≥ 1000 px) ================= */
+@media (min-width: 1000px) {
+  .immersif { height: 100dvh; overflow: hidden; }
+  .immersif .entete { position: fixed; top: 12px; left: 12px; right: 12px; border-radius: 14px; background: linear-gradient(90deg, color-mix(in srgb, var(--barre-1) 88%, transparent), color-mix(in srgb, var(--barre-2) 82%, transparent)); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 10px 30px rgba(0, 20, 40, .25); }
+  .immersif.mode-clinique .entete { position: relative; top: 0; left: 0; right: 0; border-radius: 0; }
+  .immersif.mode-clinique { overflow: auto; }
+  .immersif .plan { position: fixed; inset: 0; height: auto; min-height: 0; }
+  .immersif .titre-plan { top: 86px; left: 28px; }
+  .immersif .retour-service { top: 86px; right: auto; left: 28px; translate: 0 44px; }
+  .immersif .progression-visite { top: 176px; left: 28px; }
+  .immersif .outils-plan { right: 24px; bottom: 24px; }
+  .immersif .aide-camera { bottom: 124px; }
+  .immersif .carte-visite { display: none; }
+  .immersif .dock { position: fixed; z-index: 20; bottom: 16px; left: 50%; translate: -50% 0; transition: left .5s cubic-bezier(.2, .8, .2, 1); }
+  .immersif .activite { position: fixed; z-index: 21; bottom: 106px; left: 50%; translate: -50% 0; width: min(520px, calc(100vw - 32px)); max-height: 50vh; overflow: auto; transition: left .5s cubic-bezier(.2, .8, .2, 1); }
+  .immersif .inspecteur { position: fixed; z-index: 22; top: 84px; right: 16px; bottom: 16px; width: var(--panneau); overflow-y: auto; overscroll-behavior: contain;
+    transform: translateX(calc(100% + 32px)); visibility: hidden; transition: transform .55s cubic-bezier(.2, .8, .2, 1), visibility 0s .55s; }
+  .immersif.panneau-ouvert .inspecteur { transform: none; visibility: visible; transition: transform .55s cubic-bezier(.2, .8, .2, 1), visibility 0s; }
+  .immersif.panneau-ouvert .dock, .immersif.panneau-ouvert .activite { left: calc((100vw - var(--panneau) - 32px) / 2); }
+  .immersif.panneau-ouvert .outils-plan { right: calc(var(--panneau) + 40px); }
+  .immersif .pied { position: fixed; z-index: 4; right: 24px; top: 86px; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+  .immersif.panneau-ouvert .pied { display: none; }
+}
+@media (min-width: 1000px) and (max-width: 1300px) {
+  :root { --panneau: 360px; }
+  .patient-mini { width: 150px; }
+  .compteurs3d small, .etat-session span, #btnTheme3dTxt { display: none; }
+  .marque-service { display: none; }
+}
+
+/* ================= Écrans plus petits : pile verticale ================= */
+@media (max-width: 999px) {
+  .entete { flex-wrap: wrap; gap: 8px 10px; padding: 8px 12px; }
+  .compteurs3d { order: 4; flex: 1 1 100%; margin-left: 0; justify-content: center; }
+  .vues { order: 3; flex: 1 1 100%; justify-content: center; }
+  .entete-droite { margin-left: auto; }
+  .entete time { display: none; }
+  .contenu { display: flex; flex-direction: column; gap: 12px; padding-bottom: 16px; }
+  .dock { margin: 0 12px; flex-wrap: wrap; box-shadow: none; }
+  .liste-patients { display: grid; grid-template-columns: 1fr 1fr; flex: 1 1 100%; }
+  .patient-mini { width: auto; }
+  .dock-separateur { display: none; }
+  .dock-btn { flex: 1; flex-direction: row; }
+  .activite { margin: 0 12px; }
+  .inspecteur { margin: 0 12px; }
+  .pied { padding: 0 16px; }
+}
+@media (max-width: 620px) {
+  .marque-service, .etat-session span, .barre-btn span { display: none; }
+  .plan { height: 62vh; min-height: 420px; }
+  .titre-plan h1 { font-size: 17px; }
+  .legende-plan { font-size: 11px; max-width: 260px; }
+  /* Moniteurs compacts : chambre et FC ; le détail est dans le dock juste en dessous */
+  .chambre-tag { width: auto; transform: translate(-50%, calc(-100% - 22px)); }
+  .chambre-tag::after { height: 18px; } .chambre-tag::before { top: calc(100% + 16px); width: 7px; height: 7px; }
+  .mf-tete { padding: 3px 7px; border-radius: 8px 8px 0 0; }
+  .tag-nom, .mf-ecg, .tag-alarme, .mf-spo2, .mf-valeurs small { display: none; }
+  .mf-valeurs { justify-content: center; padding: 1px 6px 3px; }
+  .mf-valeurs b { font-size: 22px; }
+  .legende-plan { display: none; }
+  .aide-camera { display: none; }
+  .outils-plan { bottom: 10px; right: 10px; }
+  .carte-visite { left: 10px; right: 10px; bottom: 56px; padding: 10px 12px; }
+  .visite-mesures b { font-size: 23px; }
+  .bulle-capteur { min-width: 116px; padding: 7px 9px; }
+  .repere-ecg .bulle-capteur { right: 22px; bottom: 23px; } .repere-spo2 .bulle-capteur { left: 22px; top: 24px; }
+  .repere-capteur::after { width: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+  .plan[data-alerte="urgence"] .ambiance { box-shadow: inset 0 0 160px rgba(212, 28, 54, .4); }
+}

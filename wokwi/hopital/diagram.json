@@ -1,0 +1,434 @@
+{
+  "version": 1,
+  "author": "Projet ECG - centrale hopital",
+  "editor": "wokwi",
+  "parts": [
+    {
+      "type": "wokwi-esp32-devkit-v1",
+      "id": "esp",
+      "top": 0,
+      "left": 0,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "fc_p1",
+      "top": -150,
+      "left": 180,
+      "attrs": {
+        "value": "289"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "spo2_p1",
+      "top": -150,
+      "left": 280,
+      "attrs": {
+        "value": "870"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "rythme_p1",
+      "top": 60,
+      "left": 200,
+      "attrs": {
+        "color": "red",
+        "label": "Rythme p1"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "alarme_p1",
+      "top": -20,
+      "left": 310,
+      "attrs": {
+        "color": "red",
+        "label": "Alarme p1"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_p1",
+      "top": 40,
+      "left": 300,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "fc_p2",
+      "top": -150,
+      "left": 410,
+      "attrs": {
+        "value": "481"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "spo2_p2",
+      "top": -150,
+      "left": 510,
+      "attrs": {
+        "value": "716"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "rythme_p2",
+      "top": 60,
+      "left": 430,
+      "attrs": {
+        "color": "blue",
+        "label": "Rythme p2"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "alarme_p2",
+      "top": -20,
+      "left": 540,
+      "attrs": {
+        "color": "red",
+        "label": "Alarme p2"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_p2",
+      "top": 40,
+      "left": 530,
+      "attrs": {
+        "value": "220"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "fc_p3",
+      "top": -150,
+      "left": 640,
+      "attrs": {
+        "value": "90"
+      }
+    },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "spo2_p3",
+      "top": -150,
+      "left": 740,
+      "attrs": {
+        "value": "614"
+      }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "rythme_p3",
+      "top": 60,
+      "left": 660,
+      "attrs": {
+        "color": "green",
+        "label": "Rythme p3"
+      }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "alarme_p3",
+      "top": -20,
+      "left": 770,
+      "attrs": {
+        "color": "red",
+        "label": "Alarme p3"
+      }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_p3",
+      "top": 40,
+      "left": 760,
+      "attrs": {
+        "value": "220"
+      }
+    }
+  ],
+  "connections": [
+    [
+      "esp:TX0",
+      "$serialMonitor:RX",
+      "",
+      []
+    ],
+    [
+      "esp:RX0",
+      "$serialMonitor:TX",
+      "",
+      []
+    ],
+    [
+      "fc_p1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p1:SIG",
+      "esp:D34",
+      "green",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p1:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p1:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p1:SIG",
+      "esp:D35",
+      "cyan",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "rythme_p1:1.l",
+      "esp:D13",
+      "green",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "rythme_p1:2.l",
+      "esp:GND.1",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "alarme_p1:A",
+      "r_p1:1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_p1:2",
+      "esp:D2",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "alarme_p1:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p2:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p2:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p2:SIG",
+      "esp:D32",
+      "purple",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p2:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p2:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p2:SIG",
+      "esp:VP",
+      "cyan",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "rythme_p2:1.l",
+      "esp:D12",
+      "purple",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "rythme_p2:2.l",
+      "esp:GND.1",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "alarme_p2:A",
+      "r_p2:1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_p2:2",
+      "esp:D27",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "alarme_p2:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p3:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p3:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "fc_p3:SIG",
+      "esp:D33",
+      "orange",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p3:VCC",
+      "esp:3V3",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p3:GND",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "spo2_p3:SIG",
+      "esp:VN",
+      "cyan",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "rythme_p3:1.l",
+      "esp:D14",
+      "orange",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "rythme_p3:2.l",
+      "esp:GND.1",
+      "black",
+      [
+        "h0"
+      ]
+    ],
+    [
+      "alarme_p3:A",
+      "r_p3:1",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "r_p3:2",
+      "esp:D26",
+      "red",
+      [
+        "v0"
+      ]
+    ],
+    [
+      "alarme_p3:C",
+      "esp:GND.1",
+      "black",
+      [
+        "v0"
+      ]
+    ]
+  ],
+  "dependencies": {}
+}

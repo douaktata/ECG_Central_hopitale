@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#073b5c">
+  <title>Service 3D · Centrale de surveillance USIC</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a5a8c'/%3E%3Cpath d='M12 5h8v7h7v8h-7v7h-8v-7H5v-8h7z' fill='white'/%3E%3Cpath d='M6 16h5l2-4 3 8 2-4h8' fill='none' stroke='%23d61f3a' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="hopital/theme.css">
+  <link rel="stylesheet" href="hopital/hopital3d.css">
+  <script>try { const t = new URLSearchParams(location.search).get("theme") || localStorage.getItem("centrale.theme"); document.documentElement.dataset.theme = t === "nuit" ? "nuit" : "jour"; } catch (e) {}</script>
+</head>
+<body class="immersif">
+  <svg class="symboles" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="cube" viewBox="0 0 24 24"><path d="m12 3 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8M8 5l9 5"/></symbol>
+    <symbol id="pulse" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+    <symbol id="monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4M5 10h3l2-4 3 8 2-4h4"/></symbol>
+    <symbol id="rotate" viewBox="0 0 24 24"><path d="M20 8A9 9 0 1 0 21 14M20 3v5h-5"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/></symbol>
+    <symbol id="sensor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M7 7a7 7 0 0 0 0 10M17 7a7 7 0 0 1 0 10M4 4a11 11 0 0 0 0 16M20 4a11 11 0 0 1 0 16"/></symbol>
+    <symbol id="bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21h4"/></symbol>
+    <symbol id="lune" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></symbol>
+    <symbol id="soleil" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="sortie" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  </svg>
+  <header class="entete verre">
+    <a class="marque" href="hopital-3d.html" aria-label="Accueil de l’hôpital 3D">
+      <svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="#fff" fill-opacity=".12"/><path d="M18 7h12v11h11v12H30v11H18V30H7V18h11z" fill="#fff"/><path d="M9 24h7l3-6 4 12 3-6h13" fill="none" stroke="#ff4d63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+      <span><span class="marque-nom">Hôpital Universitaire</span><span class="marque-service">USIC · Service en 3D</span></span>
+    </a>
+    <nav class="vues" aria-label="Interface affichée">
+      <button id="vue3d" class="choisi" aria-pressed="true"><svg><use href="#cube"/></svg>Service 3D</button>
+      <button id="vueClinique" aria-pressed="false" title="Interface détaillée : dossiers, ECG, tendances, journal, rapports PDF"><svg><use href="#monitor"/></svg>Interface détaillée</button>
+    </nav>
+    <div class="compteurs3d" aria-label="État du service">
+      <span title="Lits dont l’ECG est reçu en direct"><b id="patientsActifs">0</b><small>/4 en direct</small></span>
+      <span class="c-urgence" title="Lits en alarme rouge (priorité haute)"><b id="nbRouge3d">0</b><small>rouge</small></span>
+      <span class="c-attention" title="Lits en alarme jaune (priorité moyenne)"><b id="nbJaune3d">0</b><small>jaune</small></span>
+      <span class="c-technique" title="Lits en alarme technique"><b id="nbTech3d">0</b><small>tech.</small></span>
+    </div>
+    <div class="entete-droite">
+      <span id="etatSession" class="etat-session" title="Source des données"><i></i><span id="etatSessionTxt">Hors connexion</span></span>
+      <button id="demo3d" class="barre-btn demo" type="button"><svg><use href="#pulse"/></svg><span>Démonstration</span></button>
+      <button id="connexion3d" class="barre-btn" type="button"><svg><use href="#sensor"/></svg>Connexion MQTT</button>
+      <button id="btnTheme3d" class="barre-btn" type="button" aria-pressed="false" title="Basculer entre le mode jour et le mode nuit"><svg class="lune"><use href="#lune"/></svg><svg class="soleil"><use href="#soleil"/></svg><span id="btnTheme3dTxt">Mode nuit</span></button>
+      <time id="horloge3d">--:--</time>
+    </div>
+  </header>
+
+  <main id="espace3d" class="contenu">
+    <section class="plan" id="plan" aria-label="Service en trois dimensions" data-alerte="aucune">
+      <canvas id="scene3d" tabindex="0" aria-label="Vue 3D du service. Glissez pour tourner, Ctrl + molette ou les boutons + et − pour zoomer. Sélectionnez un patient avec les moniteurs flottants ou le dock en bas."></canvas>
+      <div id="etiquettes" class="etiquettes" aria-label="Moniteurs des chambres"></div>
+      <div class="ambiance" aria-hidden="true"></div>
+      <div class="titre-plan">
+        <h1 id="titrePlan">Service USIC · aile B, 1er étage</h1>
+        <div class="legende-plan"><span><i class="pastille stable"></i>Stable</span><span><i class="pastille attention"></i>Alarme jaune</span><span><i class="pastille urgence"></i>Alarme rouge</span><span><i class="pastille technique"></i>Technique</span><span><i class="pastille attente"></i>Sans signal</span></div>
+      </div>
+      <button id="retourService" class="retour-service" hidden><svg><use href="#cube"/></svg>Revenir au service <kbd>Échap</kbd></button>
+      <div id="progressionVisite" class="progression-visite" hidden><span>Entrée dans la chambre</span><i></i></div>
+      <div id="reperesCapteurs" class="reperes-capteurs" hidden aria-label="Capteurs du patient sélectionné">
+        <button id="repereEcg" class="repere-capteur repere-ecg" aria-label="Consulter le signal du capteur ECG"><i class="cible-capteur" aria-hidden="true"></i><span class="bulle-capteur"><small>ÉLECTRODES ECG</small><b id="repereEcgValeur">-- bpm</b><em>Voir le signal</em></span></button>
+        <button id="repereSpo2" class="repere-capteur repere-spo2" aria-label="Consulter les mesures du capteur SpO₂"><i class="cible-capteur" aria-hidden="true"></i><span class="bulle-capteur"><small>OXYMÈTRE · SIMULÉ</small><b id="repereSpo2Valeur">-- %</b><em>Voir la tendance</em></span></button>
+      </div>
+      <div id="carteVisite" class="carte-visite" hidden>
+        <div class="visite-identite"><span class="visite-direct" id="visiteSource">EN ATTENTE</span><strong id="visiteNom">Patient sélectionné</strong><span id="visiteEtat">En attente du signal</span></div>
+        <div class="visite-mesures"><span><small>FC</small><b id="visiteFc">--</b><em>bpm</em></span><span><small>SpO₂</small><b id="visiteSpo2">--</b><em>%</em></span></div>
+      </div>
+      <div id="erreur3d" class="erreur3d" hidden><h2>La vue 3D est indisponible</h2><p>Activez l’accélération graphique du navigateur. Les patients et l’interface détaillée restent accessibles.</p></div>
+      <div class="aide-camera" id="aideCamera">Cliquer sur un moniteur pour entrer dans la chambre · Glisser pour tourner · Ctrl + molette pour zoomer</div>
+      <div class="outils-plan" aria-label="Commandes de la caméra">
+        <button id="zoomMoins" aria-label="Dézoomer" title="Dézoomer">−</button><button id="zoomPlus" aria-label="Zoomer" title="Zoomer">+</button><span></span><button id="recentrer" aria-label="Recentrer la vue" title="Recentrer"><svg><use href="#rotate"/></svg></button><button id="pleinEcran" aria-label="Afficher la maquette en plein écran" title="Plein écran"><svg><use href="#expand"/></svg></button>
+      </div>
+    </section>
+
+    <!-- Dock : les quatre lits toujours visibles, le journal et l'accès à l'interface détaillée -->
+    <nav class="dock verre" aria-label="Patients du service">
+      <div id="listePatients" class="liste-patients"></div>
+      <span class="dock-separateur" aria-hidden="true"></span>
+      <button id="basculeJournal" class="dock-btn" type="button" aria-expanded="false" aria-controls="panneauJournal"><svg><use href="#bell"/></svg><span>Journal</span><b id="compteurJournal" class="pastille-nombre" hidden>0</b></button>
+      <button id="dockDetail" class="dock-btn principal" type="button"><svg><use href="#monitor"/></svg><span>Interface détaillée</span></button>
+    </nav>
+    <section id="panneauJournal" class="activite verre" aria-labelledby="titreActivite" hidden>
+      <div class="titre-ligne"><h2 id="titreActivite">Journal du service</h2><span id="compteurEvenements">En attente du flux</span></div>
+      <div id="journal3d" class="journal3d"><p class="vide">Les événements apparaîtront à la réception des données.</p></div>
+    </section>
+
+    <aside class="inspecteur verre" id="inspecteurPatient" aria-label="Patient sélectionné">
+      <div class="inspecteur-entete"><span id="chambreSelection" class="chambre-selection">101-A</span><button id="fermerInspecteur" class="fermer" type="button" aria-label="Fermer et revenir au service" title="Revenir au service (Échap)">×</button></div>
+      <div class="identite"><div id="avatarPatient" class="avatar">YB</div><div><h2 id="nomPatient">Youssef Bensalah</h2><p id="infosPatient">Chambre 101-A</p></div></div>
+      <div class="source-patient"><span id="sourcePatient">Patient simulé · Wokwi</span><span id="fraicheurPatient">Aucun signal</span></div>
+      <div class="constantes"><div class="constante fc"><span><svg><use href="#pulse"/></svg>FC</span><strong id="fcPatient" class="valeur3d">--</strong><small>bpm</small></div><div class="constante spo2"><span>SpO₂</span><strong id="spo2Patient" class="valeur3d">--</strong><small>%</small></div></div>
+      <div id="analysePatient" class="analyse" data-etat="attente"><span id="titreAnalyse">En attente du flux</span><p id="texteAnalyse">Lancez la démonstration ou connectez la centrale à EMQX pour recevoir les données.</p><button id="acquitter3d" hidden>Acquitter l’alarme</button></div>
+      <button id="dossierComplet" class="bouton principal pleine-largeur"><svg><use href="#monitor"/></svg>Ouvrir le dossier détaillé</button>
+      <section class="trace"><div class="titre-trace"><h3>Électrocardiogramme</h3><span id="uniteEcg">6 s · dérivation II</span></div><canvas id="ecg3d" aria-label="Courbe ECG des six dernières secondes"></canvas><span id="etatEcg" class="etat-trace">En attente du signal ECG</span></section>
+      <section class="coeur-section"><div class="titre-trace"><h3>Le cœur en mouvement</h3><span>Synchronisé à l’ECG</span></div><div class="coeur-scene"><canvas id="coeurPatient" aria-label="Cœur en trois dimensions animé par les battements détectés"></canvas><div class="coeur-legende"><span id="rythmeCoeur">En attente</span><small>Animation pédagogique</small></div></div><p id="coeurIndisponible" class="vide" hidden>L’animation du cœur nécessite WebGL 2.</p></section>
+      <section class="tendances"><div class="titre-trace"><h3>Tendances</h3><span>5 dernières minutes</span></div><div class="legende-tendance"><span class="courbe-fc">FC · bpm</span><span class="courbe-spo2">SpO₂ · %</span></div><canvas id="tendances3d" aria-label="Évolution de la fréquence cardiaque et de la saturation en oxygène"></canvas></section>
+      <details class="capteurs"><summary>Capteurs et qualité du signal</summary><div class="capteur"><span class="capteur-icone"><svg><use href="#pulse"/></svg></span><span><b id="nomCapteurEcg">Capteur ECG simulé</b><small id="etatCapteurEcg">En attente de données</small></span><i id="voyantEcg" class="pastille attente"></i></div><div class="capteur"><span class="capteur-icone cyan"><svg><use href="#sensor"/></svg></span><span><b id="nomCapteurSpo2">Oxymètre simulé</b><small id="etatCapteurSpo2">En attente de données</small></span><i id="voyantSpo2" class="pastille attente"></i></div><div class="qualite"><span>Échantillons valides <b id="qualiteSignal">--</b></span><span>Paquets reçus <b id="paquetsRecus">0</b></span></div></details>
+    </aside>
+    <footer class="pied"><span>Prototype pédagogique · Patients fictifs · Sans valeur diagnostique</span><a href="hopital.html">Ouvrir la centrale seule</a></footer>
+  </main>
+
+  <div id="barreClinique" class="barre-clinique" hidden><span id="titreClinique">Interface détaillée</span><button id="retour3d" class="bouton secondaire"><svg><use href="#cube"/></svg>Revenir au service 3D</button></div>
+  <iframe id="centraleIntegree" class="centrale-integree" src="hopital.html?vue3d=1" title="Centrale clinique : connexion MQTT, dossiers et analyses" tabindex="-1" aria-hidden="true"></iframe>
+  <p id="annonce3d" class="sr-only" role="status" aria-live="polite"></p>
+  <script src="hopital/coeur3d.js"></script>
+  <script src="hopital/scene-hopital3d.js"></script>
+  <script src="hopital/hopital3d.js"></script>
+</body>
+</html>

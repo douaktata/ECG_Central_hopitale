@@ -1,0 +1,53 @@
+/* Jetons partagés par la centrale (hopital.html) et l'hôpital 3D (hopital-3d.html).
+   Deux thèmes choisis par l'utilisateur : jour (salle éclairée) et nuit (poste de soins tamisé,
+   seuls les écrans de monitorage et les alarmes ressortent). Contrastes vérifiés ≥ 4,5:1. */
+:root {
+  color-scheme: light;
+  --bleu: #0a5a8c; --bleu-fonce: #073b5c; --bleu-clair: #e3eef6; --lien: #0a5a8c;
+  --barre-1: #073b5c; --barre-2: #0a5a8c;
+  --fond: #edf2f6; --carte: #ffffff; --carte-2: #f6f9fb; --champ: #fbfdfe;
+  --bord: #d3dde6; --bord-fort: #b9c7d3;
+  --texte: #12222e; --gris: #52626f; --gris-clair: #5e6b77;
+  /* Priorités d'alarme (IEC 60601-1-8) : rouge = haute, jaune = moyenne, cyan = technique */
+  --rouge: #c8102e; --rouge-vif: #d41c36; --rouge-fond: #fde7eb; --rouge-sombre: #7d0a1c;
+  --jaune: #f5b301; --jaune-texte: #8a5d00; --jaune-fond: #fff5d6; --sur-jaune: #2a1d00;
+  --cyan-tech: #18b4d8; --sur-cyan: #00222c; --cyan-fond: #e3f6fb;
+  --vert-ok: #16884a; --vert-fond: #e6f5ec;
+  --demo: #5b4bb3; --demo-fond: #f1efff; --demo-bord: #c9c1f5;
+  /* Écrans de moniteur : toujours sombres (convention des moniteurs de chevet) */
+  --ecran: #04090d; --ecran-2: #0a1219; --ecran-bord: #1b2833; --ecran-cadre: #23313d;
+  --m-fc: #3cf27a; --m-spo2: #34d5ff; --m-texte: #c9d6df; --m-gris: #8aa0b1;
+  --rayon: 12px; --rayon-petit: 8px;
+  --ombre: 0 1px 2px rgba(10, 40, 60, .06), 0 6px 18px rgba(10, 40, 60, .07);
+  --ombre-forte: 0 2px 4px rgba(10, 40, 60, .08), 0 14px 30px rgba(10, 40, 60, .12);
+  --focus: rgba(10, 90, 140, .45);
+  --police: "Segoe UI", "Helvetica Neue", Roboto, Arial, sans-serif;
+  --chiffres: "Segoe UI", "Roboto", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Mono", Consolas, "Roboto Mono", monospace;
+  /* Courbes de tendance (lues par le JavaScript des canvas) */
+  --t-fond: #ffffff; --t-grille: #e3e9ee; --t-grille-2: #eef2f5; --t-cadre: #c7d2db; --t-zone: #fde8eb;
+  --t-fc: #15803d; --t-spo2: #0e7490; --t-texte: #5e6b77;
+  /* Maquette 3D */
+  --plan-1: #f5faf9; --plan-2: #e7f0ef; --plan-3: #e0ebeb; --scene-filtre: none;
+}
+[data-theme="nuit"] {
+  color-scheme: dark;
+  --bleu: #3d9ad6; --bleu-fonce: #9cc8e8; --bleu-clair: #16324a; --lien: #6cb8ee;
+  --barre-1: #04121d; --barre-2: #0a2638;
+  --fond: #0a1117; --carte: #111c25; --carte-2: #16232e; --champ: #0d161d;
+  --bord: #22313d; --bord-fort: #31424f;
+  --texte: #dbe5ec; --gris: #9aabb8; --gris-clair: #8394a2;
+  --rouge: #ff6b7d; --rouge-fond: #3a1118; --rouge-sombre: #5c0714;
+  --jaune-texte: #f5c542; --jaune-fond: #33280a;
+  --cyan-fond: #0c2d36;
+  --vert-ok: #4ad58a; --vert-fond: #0f2a1c;
+  --demo: #b6a9ff; --demo-fond: #1d1838; --demo-bord: #463d7a;
+  --ecran-cadre: #1a252e;
+  --ombre: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .25);
+  --ombre-forte: 0 2px 4px rgba(0, 0, 0, .35), 0 14px 30px rgba(0, 0, 0, .35);
+  --focus: rgba(108, 184, 238, .6);
+  --t-fond: #111c25; --t-grille: #22313d; --t-grille-2: #1a2731; --t-cadre: #31424f; --t-zone: #3a1118;
+  --t-fc: #4ad58a; --t-spo2: #34c6e8; --t-texte: #8394a2;
+  --plan-1: #1b2f37; --plan-2: #13232b; --plan-3: #0d1a21; --scene-filtre: brightness(.78) saturate(.9);
+}
+::selection { background: color-mix(in srgb, var(--bleu) 35%, transparent); }
